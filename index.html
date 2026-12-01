@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilmSearch — Найди свой фильм</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0c14;color:#f5f5ff;font-family:Arial,Helvetica,sans-serif}
+header{padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #29283e;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:800}.logo span{color:#9b5cff}nav{display:flex;gap:18px;flex-wrap:wrap;color:#c8c5dc}
+main{max-width:1200px;margin:auto;padding:24px 18px}
+.hero{padding:45px 35px;border:1px solid #3a315d;border-radius:20px;background:radial-gradient(circle at 75% 20%,#45317b,transparent 40%),linear-gradient(135deg,#121827,#171022);margin-bottom:22px}
+.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 12px}.hero p{color:#c5c3d5;max-width:600px}
+.search{display:flex;gap:10px;margin:22px 0}.search input{flex:1;min-width:0;background:#171625;border:1px solid #6550a1;color:white;padding:15px;border-radius:12px;font-size:16px}.search button,.pill{background:#7139ed;border:0;color:white;border-radius:12px;padding:13px 20px;font-weight:bold;cursor:pointer}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 26px}.pill{background:#1a1928;color:#dcd9ee}.pill.active{background:#7139ed}
+h2{margin:22px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:16px}
+.card{border:1px solid #30294c;background:#151522;border-radius:14px;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#8958ff}
+.poster{height:245px;display:flex;align-items:center;justify-content:center;font-size:65px;background:linear-gradient(140deg,var(--c1),var(--c2));position:relative}
+.poster:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101018bb,transparent 65%)}
+.info{padding:12px}.info h3{margin:0 0 7px;font-size:17px}.muted{color:#aaa8bf;font-size:13px}.rating{color:#ffcc45;margin-top:9px}
+.empty{color:#aaa;padding:30px;text-align:center}.footer{color:#77758b;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header><div class="logo">🎬 Film<span>Search</span></div><nav><span>Главная</span><span>Категории</span><span>⭐ Топ</span><span>О сайте</span></nav></header>
+<main>
+<section class="hero"><h1>Найди фильм, который хочешь посмотреть</h1><p>Поиск фильмов по названию и жанру. Выбирай, открывай для себя новое и сохраняй любимое.</p></section>
+<div class="search"><input id="q" placeholder="Введите название фильма..." aria-label="Поиск фильма"><button id="searchBtn">Найти</button></div>
+<div class="filters" id="filters"></div>
+<h2>🔥 Популярные фильмы</h2><div class="grid" id="grid"></div><div class="footer">FilmSearch · Демоверсия каталога</div>
+</main>
+<script>
+const movies=[
+["Интерстеллар",2014,"Фантастика","🚀","8.7","#162f51","#a66b43"],
+["Джокер",2019,"Драма","🃏","8.4","#3a172a","#b44940"],
+["Человек-паук: Нет пути домой",2021,"Боевик","🕷️","8.2","#142c60","#b52d35"],
+["Мстители: Финал",2019,"Боевик","🦸","8.4","#38265e","#c4524e"],
+["Бэтмен",2022,"Боевик","🦇","8.2","#111a2a","#5d2538"],
+["Аватар",2009,"Фантастика","🌌","7.8","#153d72","#2c9ca0"],
+["Титаник",1997,"Драма","🚢","7.9","#244a70","#9b6b82"],
+["Начало",2010,"Фантастика","🌀","8.8","#263344","#9a643d"],
+["Побег из Шоушенка",1994,"Драма","🔓","9.3","#243d34","#a87c56"],
+["Форрест Гамп",1994,"Драма","🏃","8.8","#3b4d55","#b9854c"],
+["Гарри Поттер",2001,"Фантастика","🪄","8.1","#243251","#8c593c"],
+["Кунг-фу Панда",2008,"Комедия","🐼","7.6","#456341","#ba6b31"]
+];
+const cats=["Все","Боевик","Комедия","Драма","Фантастика"];
+let cat="Все";
+const grid=document.getElementById("grid"),filters=document.getElementById("filters"),q=document.getElementById("q");
+function render(){
+ filters.innerHTML=cats.map(c=>`<button class="pill ${c===cat?"active":""}" data-cat="${c}">${c}</button>`).join("");
+ filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});
+ const query=q.value.trim().toLowerCase();
+ const list=movies.filter(m=>(cat==="Все"||m[2]===cat)&&m[0].toLowerCase().includes(query));
+ grid.innerHTML=list.length?list.map(m=>`<article class="card"><div class="poster" style="--c1:${m[5]};--c2:${m[6]}">${m[3]}</div><div class="info"><h3>${m[0]}</h3><div class="muted">${m[1]} · ${m[2]}</div><div class="rating">⭐ ${m[4]}/10</div></div></article>`).join(""):`<div class="empty">Ничего не найдено. Попробуйте другое название.</div>`;
+}
+document.getElementById("searchBtn").onclick=render;q.addEventListener("input",render);render();
+</script>
+</body></html>
